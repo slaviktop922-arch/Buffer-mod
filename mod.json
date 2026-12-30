@@ -131,8 +131,8 @@
         },
         "wave-ticks": {
             "type": "int",
-            "name": "Wave Window (ticks)",
-            "description": "How strong the wave timing help is. The meaning depends on the Wave Mode below:\n\n**Min Hold**: the shortest a tap can be\n**Min Gap**: the shortest wait between letting go and pressing again\n**Grid**: the size of the timing grid (every click and release waits for the next grid line)\n\n**-1** = same as Main Buffer Window, but never more than 8 ticks\n**0** = off, raw input\n**1 or more** = your own value (not capped)\n\n2 or 4 is a good place to start. Large values make wave more consistent but much less responsive, and can feel very laggy.",
+            "name": "Normal Wave Window (ticks)",
+            "description": "Timing window for the normal-sized Wave. Mini Wave has its own separate settings and is detected automatically from the player's size.\n\n**-1** = same as Main Buffer Window, capped at 8 ticks\n**0** = off, raw input\n**1 or more** = custom timing window.",
             "default": -1,
             "min": -1,
             "max": 64,
@@ -144,14 +144,38 @@
         },
         "wave-mode": {
             "type": "string",
-            "name": "Wave Mode",
-            "description": "Picks how the wave timing help works. The Wave Window above sets how strong it is.\n\n**Min Hold**: a very short tap is stretched to at least the window length. Good if your quick taps come out too short or uneven.\nWatch out: quick taps feel slightly longer than you pressed, and fast spam can feel sticky.\n\n**Min Gap**: after you let go, the next press has to wait a minimum time. Good for fast zigzags that bunch up.\nWatch out: a press that comes too soon is delayed, which can feel like a late or skipped click.\n\n**Grid**: every press and release waits for the next beat of a fixed timing grid, so everything lines up evenly. Gives the most consistent result.\nWatch out: adds a small delay to every click and release, up to the window size. It can feel laggy with large windows.\n\nSwitching modes in the middle of a wave section can cause one odd click, so change it while paused.",
+            "name": "Normal Wave Timing",
+            "description": "Timing style for the normal-sized Wave. Mini Wave uses its own separate style and switches automatically.\n\n**Min Hold**: stretches very short taps.\n**Min Gap**: enforces a minimum gap between release and the next press.\n**Grid**: aligns presses and releases to a timing grid.\n\nLarger windows add delay and can make steering less responsive.",
             "default": "Grid",
             "one-of": [
                 "Min Hold",
                 "Min Gap",
                 "Grid"
             ]
+        },
+        "wave-mini-mode": {
+            "type": "string",
+            "name": "Mini Wave Timing",
+            "description": "Timing style used automatically while your Wave is mini-sized. This setting does not change the normal Wave profile.",
+            "default": "Grid",
+            "one-of": [
+                "Min Hold",
+                "Min Gap",
+                "Grid"
+            ]
+        },
+        "wave-mini-ticks": {
+            "type": "int",
+            "name": "Mini Wave Window (ticks)",
+            "description": "Strength of timing help for Mini Wave only. Set to 0 to turn it off. Start with a small value; larger values add delay and may make steering less responsive.",
+            "default": 4,
+            "min": 0,
+            "max": 64,
+            "control": {
+                "input": true,
+                "arrows": true,
+                "slider": false
+            }
         },
         "sec-keys": {
             "type": "title",
