@@ -1,6 +1,6 @@
 # Input Buffer
 
-A Geode mod for Geometry Dash 2.2081 (Windows) that makes tight timings easier.
+A Geode mod for Geometry Dash 2.2091 on Windows and Android64 that makes tight timings easier.
 
 If you click slightly too early, the mod remembers the click and fires it the moment you land or touch an orb. In ship, UFO, swing and wave it makes very quick taps come out consistent.
 
@@ -28,9 +28,9 @@ Switching wave mode in the middle of a wave section can cause one odd click, so 
 
 ## Install
 
-1. You need Geometry Dash 2.2081 on Windows with the [Geode](https://geode-sdk.org) loader installed.
-2. Download `lyophi.buffermod.geode` from the [Releases](../../releases) page.
-3. Put it in the `geode/mods` folder inside your Geometry Dash folder, then restart the game.
+1. You need Geometry Dash 2.2091 on Windows or Android64 with the [Geode](https://geode-sdk.org) loader installed.
+2. Download the `.geode` package for your platform from the [Releases](../../releases) page.
+3. Install it through Geode's mod manager, then restart the game if requested.
 
 The mod appears as **Input Buffer** in the Geode mod list.
 
@@ -78,7 +78,7 @@ Hotkeys only act while you are inside a level, and you can rebind them in the se
 
 ## Known limitations
 
-- The mod is built for Windows. Hotkeys use Geode's keybind system, but other platforms are untested.
+- CI builds Windows and Android64 packages. Android runtime behavior still needs testing on a device; keyboard hotkeys may not be convenient on touch-only devices.
 - The TPS setting is typed by hand and must be kept in sync with your real TPS.
 - Dual portal support is experimental and off by default. In levels with mixed modes on the two icons, expect some rough edges.
 - Delayed inputs are injected by the mod, so effects that depend on the original input event may not see them at the exact moment.
