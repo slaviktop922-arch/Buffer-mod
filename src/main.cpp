@@ -44,6 +44,9 @@ static constexpr char const* WAVE_NAMES[] = {"Min Hold", "Min Gap", "Grid"};
 enum WaveMode { WAVE_HOLD = 0, WAVE_GAP = 1, WAVE_GRID = 2 };
 static constexpr int WAVE_MODE_COUNT = 3;
 static int g_waveMode = WAVE_GRID;
+// Mini Wave uses an independent timing profile, selected from the player's live scale.
+static int g_waveMiniMode = WAVE_GRID;
+static int g_waveMiniTicks = 4;
 
 // Experimental: the same three timing styles for ship, UFO and swing.
 // Index: 0 ship, 1 ufo, 2 swing. Default is Min Hold (the old behavior).
@@ -84,6 +87,8 @@ static void loadSettings() {
     g_stage = indexOf(STAGE_NAMES, STAGE_COUNT, m->getSettingValue<std::string>("stage"), 1);
     g_tps = std::clamp(static_cast<int>(m->getSettingValue<int64_t>("tps-value")), TPS_MIN, TPS_MAX);
     g_waveMode = indexOf(WAVE_NAMES, WAVE_MODE_COUNT, m->getSettingValue<std::string>("wave-mode"), WAVE_GRID);
+    g_waveMiniMode = indexOf(WAVE_NAMES, WAVE_MODE_COUNT, m->getSettingValue<std::string>("wave-mini-mode"), WAVE_GRID);
+    g_waveMiniTicks = std::clamp(static_cast<int>(m->getSettingValue<int64_t>("wave-mini-ticks")), 0, 64);
     for (int i = 0; i < MODE_COUNT; i++) {
         g_modeTicks[i] = static_cast<int>(m->getSettingValue<int64_t>(MODE_KEYS[i]));
     }
@@ -95,6 +100,20 @@ static void loadSettings() {
 }
 
 static char const* waveModeName() { return WAVE_NAMES[g_waveMode]; }
+static bool isMiniWave(PlayerObject* p) {
+    return p && p->m_isDart && p->m_vehicleSize < 0.99f;
+}
+static int waveStyleFor(PlayerObject* p) {
+    return isMiniWave(p) ? g_waveMiniMode : g_waveMode;
+}
+static int waveTicksFor(PlayerObject* p) {
+    int ticks = isMiniWave(p) ? g_waveMiniTicks : g_modeTicks[MODE_WAVE];
+    if (ticks < 0) {
+        ticks = STAGES[g_stage];
+        if (ticks > 0) ticks = std::min(ticks, WAVE_MAX_TICKS);
+    }
+    return ticks;
+}
 
 static float stepsPerTick() {
     return g_tps / 240.0f;
@@ -126,7 +145,7 @@ static int modeIndex(PlayerObject* p) {
 // Timing style of the icon's current mode (Min Hold, Min Gap or Grid).
 static int styleFor(PlayerObject* p) {
     int idx = modeIndex(p);
-    if (idx == MODE_WAVE) return g_waveMode;
+    if (idx == MODE_WAVE) return waveStyleFor(p);
     if (idx >= 4 && idx <= 6) return g_flyStyle[idx - 4];
     return WAVE_HOLD;
 }
@@ -142,7 +161,8 @@ static int ticksForMode(int idx) {
 }
 
 static int modeLimitSteps(PlayerObject* p) {
-    int ticks = ticksForMode(modeIndex(p));
+    int idx = modeIndex(p);
+    int ticks = idx == MODE_WAVE ? waveTicksFor(p) : ticksForMode(idx);
     if (ticks <= 0) return 0;
     return std::max(1, static_cast<int>(std::lround(ticks * stepsPerTick())));
 }
@@ -235,7 +255,7 @@ static void hotkeyPressed(int action, bool down, bool repeat) {
 // It is stored as one line of text: key=value|key=value|...
 struct ProfileKey { char const* key; char type; }; // s = string, i = int, b = bool
 static constexpr ProfileKey PROFILE_KEYS[] = {
-    {"stage", 's'}, {"wave-mode", 's'}, {"tps-value", 'i'},
+    {"stage", 's'}, {"wave-mode", 's'}, {"wave-mini-mode", 's'}, {"wave-mini-ticks", 'i'}, {"tps-value", 'i'},
     {"cube-ticks", 'i'}, {"ball-ticks", 'i'}, {"robot-ticks", 'i'}, {"spider-ticks", 'i'},
     {"ship-ticks", 'i'}, {"ufo-ticks", 'i'}, {"swing-ticks", 'i'}, {"wave-ticks", 'i'},
     {"dual-mode", 'b'},
